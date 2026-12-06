@@ -7,4 +7,8 @@
 - [x] Node assert check over data.js (npm test)
 - [x] Headless screenshots at keyframes + midpoints (?t= deep link)
 - [x] README with GitHub Pages setup, sources and further watching
-- [x] git init (local); public repo + Pages left to the user
+- [x] git init, MIT license, public repo github.com/mraad/battle-of-the-bulge
+- [x] GitHub Pages live at https://mraad.github.io/battle-of-the-bulge/
+- [x] Blog post published on Thunderhead Explorer, LinkedIn article, LinkedIn and X posts written
+- [ ] Netflix link in the blog post points to a search; replace with the title link when available
+- [ ] Test in Safari, Firefox and on a phone
