@@ -1,0 +1,1 @@
+- Picked Leaflet for a web map without asking; user wanted ArcGIS Maps SDK for JS. Rule: for web map apps, default to the latest ArcGIS Maps SDK for JavaScript (CDN, vanilla JS) unless told otherwise.

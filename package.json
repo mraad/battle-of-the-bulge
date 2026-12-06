@@ -1,0 +1,7 @@
+{
+  "name": "battle-of-the-bulge",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": { "test": "node test/check-data.js", "serve": "python3 -m http.server 8000" }
+}

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>The Battle of the Bulge: an animated timeline</title>
+  <meta name="description" content="An animated, game-like map of the Battle of the Bulge (Ardennes, 16 Dec 1944 to 28 Jan 1945), from the German breakthrough to the Allied counteroffensive." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script type="module" src="https://js.arcgis.com/5.2/"></script>
+</head>
+<body>
+  <arcgis-map id="map" center="5.45,50.55" zoom="8.4">
+    <arcgis-zoom slot="bottom-left"></arcgis-zoom>
+  </arcgis-map>
+  <div id="fx" aria-hidden="true"></div>
+
+  <header id="hud">
+    <div class="brand"><span class="stamp">ARDENNES 1944–45</span><h1>The Battle of the Bulge</h1></div>
+    <div class="clock"><div id="date" aria-live="polite">Fri 15 Dec 1944 · 00:00</div><div id="day">Before the battle</div></div>
+    <div class="weather" id="weather" title="Weather"></div>
+    <button class="ghost" id="btn-sources" type="button">Sources &amp; videos</button>
+  </header>
+
+  <aside id="panel" aria-label="Briefing">
+    <section class="card phase">
+      <div class="kicker" id="phase-n">Chapter 0</div>
+      <h2 id="phase-title"></h2>
+      <p id="phase-text"></p>
+    </section>
+    <section class="card event" id="event" hidden>
+      <div class="kicker"><span id="event-kind"></span> · <span id="event-date"></span></div>
+      <h3 id="event-title"></h3>
+      <p id="event-text"></p>
+      <button id="btn-continue" class="primary" type="button" hidden>Continue ▸ <kbd>Space</kbd></button>
+    </section>
+    <section class="card unit" id="unitcard" hidden>
+      <button class="close" id="unit-close" type="button" aria-label="Close unit card">×</button>
+      <div class="kicker" id="unit-side"></div>
+      <h3 id="unit-name"></h3>
+      <p id="unit-desc"></p>
+    </section>
+    <section class="card forces" aria-label="Forces committed">
+      <div class="kicker">Forces in the Ardennes <span class="muted">(Wikipedia force tables)</span></div>
+      <div class="bar-row"><span>Men</span><div class="bars"><div class="bar al" id="b-al"></div><div class="bar de" id="b-de"></div></div></div>
+      <div class="bar-row"><span>Tanks</span><div class="bars"><div class="bar al" id="b-alT"></div><div class="bar de" id="b-deT"></div></div></div>
+      <div class="bar-key"><span class="al">■ Allied</span><span class="de">■ German</span></div>
+    </section>
+    <section class="card log">
+      <div class="kicker">Dispatches</div>
+      <ol id="log"></ol>
+    </section>
+  </aside>
+
+  <section id="legend" aria-label="Legend">
+    <details open>
+      <summary>Legend</summary>
+      <ul>
+        <li><i class="sw de-area"></i>German-held ground</li>
+        <li><i class="sw ring us"></i>Americans surrounded</li>
+        <li><i class="sw ring de"></i>Germans surrounded</li>
+        <li><i class="sw line start"></i>Front on 16 Dec</li>
+        <li><i class="sw line hwm"></i>High-water mark, 25 Dec</li>
+        <li><i class="sw meuse"></i>The Meuse: German objective</li>
+        <li><span class="mini us"></span>US <span class="mini uk"></span>British <span class="mini de"></span>German</li>
+        <li class="muted">▭ ✕ infantry · ▭ ◯ armour · ▭ ✕‿ airborne</li>
+      </ul>
+    </details>
+  </section>
+
+  <footer id="controls">
+    <div class="buttons">
+      <button id="btn-prev" type="button" title="Previous event (←)" aria-label="Previous event">⏮</button>
+      <button id="btn-play" class="primary" type="button" title="Play / pause (Space)" aria-label="Play">▶</button>
+      <button id="btn-next" type="button" title="Next event (→)" aria-label="Next event">⏭</button>
+      <label class="sel">Speed
+        <select id="speed"><option value="0.5">½×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+      </label>
+      <label class="tog"><input type="checkbox" id="opt-story" checked /> Story mode</label>
+      <label class="tog"><input type="checkbox" id="opt-cam" checked /> Auto camera</label>
+      <label class="tog"><input type="checkbox" id="opt-trails" checked /> Trails</label>
+    </div>
+    <div id="timeline" role="slider" tabindex="0" aria-label="Timeline" aria-valuemin="-1" aria-valuemax="43.5">
+      <div id="chapters"></div>
+      <div id="ticks"></div>
+      <div id="marks"></div>
+      <div id="progress"></div>
+      <div id="head"></div>
+    </div>
+  </footer>
+
+  <div class="modal" id="intro" role="dialog" aria-modal="true" aria-labelledby="intro-title">
+    <div class="sheet">
+      <div class="stamp">TOP SECRET · WACHT AM RHEIN</div>
+      <h2 id="intro-title">The Battle of the Bulge</h2>
+      <p class="lede">16 December 1944. Germany launches its last great offensive in the West, through the snowbound forests of the Ardennes. For six weeks, more than a million men fight in the worst winter in memory.</p>
+      <p>Watch the front line move day by day. You will see where the German panzers broke through, where small American units held, how Bastogne was surrounded and relieved, and how the "bulge" was finally pinched out. Story mode pauses at each key moment with a briefing.</p>
+      <div class="actions">
+        <button class="primary big" id="btn-start" type="button">▶ Start the briefing</button>
+        <button class="ghost" id="btn-skip" type="button">Jump to 16 Dec, 05:30</button>
+      </div>
+      <p class="muted small">Keys: <kbd>Space</kbd> play/pause · <kbd>←</kbd>/<kbd>→</kbd> previous/next event · click a unit for details · click a ◆ on the timeline to jump.</p>
+    </div>
+  </div>
+
+  <div class="modal" id="sources" role="dialog" aria-modal="true" aria-labelledby="src-title" hidden>
+    <div class="sheet wide">
+      <button class="close" id="src-close" type="button" aria-label="Close">×</button>
+      <h2 id="src-title">Sources &amp; further watching</h2>
+      <h3>How this map was built</h3>
+      <ul>
+        <li>Narrative, dates and figures come mainly from the Wikipedia article <a href="https://en.wikipedia.org/wiki/Battle_of_the_Bulge" target="_blank" rel="noopener">Battle of the Bulge</a>. A few dates come from the town articles for <a href="https://en.wikipedia.org/wiki/Bastogne" target="_blank" rel="noopener">Bastogne</a>, <a href="https://en.wikipedia.org/wiki/Malmedy" target="_blank" rel="noopener">Malmedy</a> and <a href="https://en.wikipedia.org/wiki/Houffalize" target="_blank" rel="noopener">Houffalize</a>, and these are marked in the text.</li>
+        <li>The front lines are traced from the <a href="https://commons.wikimedia.org/wiki/File:Wacht_am_Rhein_map_(Opaque).svg" target="_blank" rel="noopener">Wacht am Rhein map</a> (fronts of 16, 20 and 25 Dec) and the US Army <a href="https://commons.wikimedia.org/wiki/File:Allied_counter-offensive_Ardennes.jpg" target="_blank" rel="noopener">Ardennes Counteroffensive map</a> (fronts of 3, 16 and 28 Jan). The days in between are interpolated. The lines and unit positions are illustrative, not exact.</li>
+        <li>Where the sources disagree (for example, the end date of 25 or 28 Jan, or when the weather cleared), the event text says so.</li>
+        <li>Basemap: Esri World Terrain Base and World Hillshade, through the ArcGIS Maps SDK for JavaScript. Place locations: ArcGIS World Geocoder.</li>
+      </ul>
+      <h3>Watch &amp; explore</h3>
+      <ul>
+        <li><b>Kings and Generals</b>, <i>Battle of the Bulge</i>: an animated documentary, about 12 min, on YouTube (2020). (<a href="https://www.thetvdb.com/series/kings-and-generals/episodes/7648492" target="_blank" rel="noopener">listing</a>)</li>
+        <li><b>WW2 Reflections</b>, <i>The Americans in the Bulge</i>: a 90-minute documentary with animated maps.</li>
+        <li><b>PBS American Experience</b>, <a href="https://www.pbs.org/wgbh/americanexperience/films/bulge/" target="_blank" rel="noopener"><i>Battle of the Bulge</i></a>, and its <a href="https://www.pbs.org/wgbh/americanexperience/features/bulge-timeline/" target="_blank" rel="noopener">timeline</a>.</li>
+        <li><b>Battlefront: WWII Road to Victory</b>, <a href="https://tubitv.com/tv-shows/355648/s01_e33_battle_of_the_bulge_december_1944" target="_blank" rel="noopener">S01E33 "Battle of the Bulge"</a> (25 min).</li>
+        <li><a href="https://www.savarese.org/12thag/index.html" target="_blank" rel="noopener">From D-Day to VE-Day</a>: daily 12th Army Group situation maps.</li>
+        <li>Library of Congress: <a href="https://www.loc.gov/item/2001628569/" target="_blank" rel="noopener">12th Army Group situation maps</a>. National Archives, <a href="https://www.archives.gov/publications/prologue/2014/winter/battle-of-the-bulge-70-years" target="_blank" rel="noopener">Prologue: the Bulge at 70</a>.</li>
+        <li><a href="https://www.army.mil/botb/index.html" target="_blank" rel="noopener">US Army: Battle of the Bulge</a> · <a href="https://www.iwm.org.uk/history/what-you-need-to-know-about-the-battle-of-the-bulge" target="_blank" rel="noopener">IWM: what you need to know</a> · <a href="https://www.pritzkermilitary.org/node/376" target="_blank" rel="noopener">Pritzker: maps of 16 and 25 Dec</a>.</li>
+      </ul>
+      <h3>How the bulge was broken, in five steps</h3>
+      <ol>
+        <li><b>The shoulders held.</b> The Elsenborn Ridge in the north and the 4th Division at Echternach in the south kept the breach narrow. This forced the panzers onto a few poor roads.</li>
+        <li><b>The road hubs held.</b> St. Vith (6 days) and Bastogne (never taken) cost the Germans time and fuel they did not have.</li>
+        <li><b>The Meuse was guarded.</b> British XXX Corps and the US 2nd Armored stopped the spearhead within sight of Dinant.</li>
+        <li><b>The skies cleared.</b> From 23 Dec, Allied air power wrecked the supply columns and resupplied Bastogne.</li>
+        <li><b>A pincer from both sides.</b> From 3 Jan, the First Army (north) and the Third Army (south) converged on Houffalize. They met on 16 Jan and pushed the Germans back to their start line.</li>
+      </ol>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
