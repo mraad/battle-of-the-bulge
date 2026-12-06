@@ -2,6 +2,10 @@
 
 An animated, game-like map that explains the Battle of the Bulge (Ardennes, 16 Dec 1944 to 28 Jan 1945). You can follow the front line day by day, from the German breakthrough to the siege of Bastogne, the high-water mark near the Meuse, and the Allied pincer that erased the bulge.
 
+**Live:** https://mraad.github.io/battle-of-the-bulge/ · **Write-up:** [Thunderhead Explorer blog](https://thunderheadxpler.blogspot.com/2026/12/the-battle-of-bulge-as-animated-map.html)
+
+![The map on 24 December 1944: the German-held bulge reaches toward the Meuse, Bastogne is surrounded, and the side panel tells the story of the day.](docs/images/high-water-mark-24-dec.jpg)
+
 It is a single-page vanilla JS app built on the [ArcGIS Maps SDK for JavaScript 5.2](https://developers.arcgis.com/javascript/latest/) (CDN). It has no build step and needs no API key.
 
 ## Features
@@ -26,6 +30,8 @@ Deep links: `?t=8.6` jumps to a day (days since 16 Dec 1944 00:00), `&story=0` t
 
 ## Publish on GitHub Pages
 
+This repo is already published at https://mraad.github.io/battle-of-the-bulge/. To publish a fork:
+
 1. Push this folder to a public GitHub repository.
 2. Go to **Settings → Pages → Build and deployment**. Choose **Deploy from a branch**, then select `main` and `/ (root)`.
 3. The site appears at `https://<user>.github.io/<repo>/`.
@@ -39,6 +45,7 @@ Deep links: `?t=8.6` jumps to a day (days since 16 Dec 1944 00:00), `&story=0` t
 | `model.js` | Pure time and geometry model (front morphing, unit positions, formatting) |
 | `data.js` | All story data: places, front keyframes, units, events, chapters, forces |
 | `test/check-data.js` | Self-check (`npm test`) |
+| `docs/images/` | Screenshots used by this README and the blog post |
 
 ## Check
 
